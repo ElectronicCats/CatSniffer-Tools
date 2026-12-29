@@ -19,7 +19,10 @@ the end of this file covers the same contract through a real process.
 
 import ast
 import logging
+import os
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 import click
@@ -351,3 +354,14 @@ class TestEntryPointSubprocess:
     def test_unknown_command(self, run_catnip):
         result = run_catnip("nope_command")
         assert result.returncode != 0
+
+    def test_redirected_cp1252_output_does_not_crash(self):
+        """What Windows gives a redirected ``catnip``: a codec without "✗"."""
+        result = subprocess.run(
+            [sys.executable, str(_MODULES_DIR.parent / "catnip.py"), "flash"],
+            capture_output=True,
+            timeout=30,
+            env={**os.environ, "PYTHONIOENCODING": "cp1252"},
+        )
+        assert b"UnicodeEncodeError" not in result.stderr
+        assert b"? No firmware specified!" in result.stdout

@@ -365,7 +365,8 @@ def test_every_package_under_modules_has_an_init():
     missing = sorted(
         str(d.relative_to(_MODULES_DIR.parent))
         for d in _MODULES_DIR.rglob("*")
-        if d.is_dir() and d.name != "__pycache__" and not (d / "__init__.py").exists()
+        # No sources: a stale __pycache__ left behind by switching branches.
+        if d.is_dir() and any(d.rglob("*.py")) and not (d / "__init__.py").exists()
     )
     assert not missing, f"packages without __init__.py: {missing}"
 

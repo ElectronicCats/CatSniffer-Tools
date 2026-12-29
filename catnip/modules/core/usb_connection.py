@@ -596,8 +596,19 @@ class ShellConnection(_SerialBase):
             self.connection = self._open()
             self.connection.dtr = True  # signal "host connected" to Zephyr CDC ACM
             time.sleep(0.05)  # brief settle before the first command
+            # A freshly enumerated board can hold a partial line in its shell
+            # buffer, which would be glued to the first command and make it
+            # "Unknown command". End that line and drop the reply; the
+            # firmware ignores an empty one.
+            self.connection.write(b"\r\n")
+            self.connection.flush()
+            time.sleep(0.05)
+            self.connection.reset_input_buffer()
             return True
         except Exception:
+            # Release the port: Windows opens COM ports exclusively, so a
+            # handle left open here would make every retry fail.
+            self.disconnect()
             return False
 
     def send_command(

@@ -15,18 +15,29 @@ on:
 
 jobs:
   test:
-    name: Tests (Python ${{ matrix.python-version }})
-    runs-on: ubuntu-latest
+    name: Tests (Python ${{ matrix.python-version }}${{ matrix.os == 'windows-latest' && ', Windows' || '' }})
+    runs-on: ${{ matrix.os }}
 
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest]
         python-version: ["3.12", "3.13", "3.14"]
+        include:
+          # Same Python as the Windows installer (build-windows.yml)
+          - os: windows-latest
+            python-version: "3.12"
+
+    env:
+      # Windows defaults to cp1252, which cannot read the UTF-8 sources nor
+      # encode the CLI's symbols when its output is captured.
+      PYTHONUTF8: "1"
 
     # ── All job actions occur within catsniffer  ─────────────
     defaults:
       run:
         working-directory: catnip
+        shell: bash
 
     steps:
       # ── 1. Clone the repository ──────────────────────────────────────────
@@ -72,7 +83,7 @@ jobs:
       # ── 5. Upload coverage to Codecov ───────────────────────────
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v4
-        if: matrix.python-version == '3.12'
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
         with:
           files: catnip/coverage.xml
           flags: catnip              # Label to distinguish in Codecov

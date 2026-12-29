@@ -208,4 +208,4 @@ GPL-3.0 — see [LICENSE](../LICENSE) at the root of the repository.
 ## Credits
 
 Developed by **Electronic Cats — PWNLAB**.
-Version 3.3.3.0 · [electroniccats.com](https://electroniccats.com)
+Version 3.3.3.1 · [electroniccats.com](https://electroniccats.com)

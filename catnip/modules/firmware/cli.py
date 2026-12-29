@@ -571,7 +571,7 @@ def flash(
         )
         print_dim("3. Use the exact filename from the list")
         print_dim("4. Note: 'zigbee' alias maps to TI multiprotocol firmware")
-        return
+        sys.exit(1)
 
     print_info("Waiting for device to restart...")
     time.sleep(1)

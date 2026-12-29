@@ -50,18 +50,18 @@ from modules.core.pipes import (
 class TestUnixPipe:
     """Tests for the UnixPipe class."""
 
-    @patch("os.mkfifo")
+    @patch("os.mkfifo", create=True)
     def test_create_success(self, mock_mkfifo):
         pipe = UnixPipe(path="/tmp/test_pipe")
         mock_mkfifo.assert_called_once_with("/tmp/test_pipe")
 
-    @patch("os.mkfifo", side_effect=FileExistsError("Already exists"))
+    @patch("os.mkfifo", side_effect=FileExistsError("Already exists"), create=True)
     def test_create_exists(self, mock_mkfifo):
         pipe = UnixPipe(path="/tmp/test_pipe")
         # Should not raise exception
         mock_mkfifo.assert_called_once()
 
-    @patch("os.mkfifo", return_value=None)
+    @patch("os.mkfifo", return_value=None, create=True)
     @patch("os.path.exists", return_value=True)
     @patch("builtins.open", new_callable=MagicMock)
     def test_open_success(self, mock_open, mock_exists, mock_mkfifo):
@@ -71,7 +71,7 @@ class TestUnixPipe:
         mock_open.assert_called_once_with("/tmp/test_pipe", "ab", buffering=0)
         assert pipe.ready_event.is_set()
 
-    @patch("os.mkfifo", return_value=None)
+    @patch("os.mkfifo", return_value=None, create=True)
     def test_close(self, mock_mkfifo):
         pipe = UnixPipe(path="/tmp/test_pipe")
         mock_writer = MagicMock()
@@ -82,7 +82,7 @@ class TestUnixPipe:
         assert pipe.pipe_writer is None
         assert not pipe.ready_event.is_set()
 
-    @patch("os.mkfifo", return_value=None)
+    @patch("os.mkfifo", return_value=None, create=True)
     @patch("os.path.exists", return_value=True)
     @patch("os.remove")
     def test_remove(self, mock_remove, mock_exists, mock_mkfifo):
@@ -92,7 +92,7 @@ class TestUnixPipe:
         pipe.pipe_writer.close.assert_called_once()
         mock_remove.assert_called_once_with("/tmp/test_pipe")
 
-    @patch("os.mkfifo", return_value=None)
+    @patch("os.mkfifo", return_value=None, create=True)
     def test_write_packet_success(self, mock_mkfifo):
         pipe = UnixPipe(path="/tmp/test_pipe")
         pipe.pipe_writer = MagicMock()
@@ -101,7 +101,7 @@ class TestUnixPipe:
         pipe.pipe_writer.write.assert_called_once_with(test_data)
         pipe.pipe_writer.flush.assert_called_once()
 
-    @patch("os.mkfifo", return_value=None)
+    @patch("os.mkfifo", return_value=None, create=True)
     @patch("os.path.exists", return_value=True)
     @patch("os.remove")
     def test_write_packet_broken_pipe(self, mock_remove, mock_exists, mock_mkfifo):
