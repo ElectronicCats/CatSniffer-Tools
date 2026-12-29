@@ -15,11 +15,11 @@ on:
       version:
         description: 'Version to build'
         required: true
-        default: '3.3.3.0'
+        default: '3.3.3.1'
       release_tag:
-        description: 'Tag del release al que subir los assets (ej: v3.3.3.0)'
+        description: 'Tag del release al que subir los assets (ej: v3.3.3.1)'
         required: false
-        default: 'v3.3.3.0'
+        default: 'v3.3.3.1'
 
 jobs:
   build-windows:
