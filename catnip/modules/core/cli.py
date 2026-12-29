@@ -194,6 +194,11 @@ def main_cli() -> None:
 
     See ``BOMBERCAT_PARITY.md`` section 2.
     """
+    # Redirected output on Windows is cp1252, which has no "✗" or "→": print
+    # "?" for those instead of dying with UnicodeEncodeError.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     if not os.environ.get("_CATNIP_COMPLETE"):
         module = next((a for a in sys.argv[1:] if not a.startswith("-")), None)
         print_header(module)
