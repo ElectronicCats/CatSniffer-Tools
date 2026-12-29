@@ -180,6 +180,20 @@ class TestFlashCommand:
         # Without firmware should exit with error
         assert result.returncode != 0 or "No firmware" in result.stdout + result.stderr
 
+    @pytest.mark.parametrize("flashed, exit_code", [(True, 0), (False, 1)])
+    def test_flash_exit_code_follows_the_result(self, flashed, exit_code):
+        import modules.firmware.cli as fw_cli
+
+        flasher = MagicMock()
+        flasher.find_flash_firmware.return_value = flashed
+        with patch.object(fw_cli, "Flasher", return_value=flasher), patch.object(
+            fw_cli, "catnip_get_devices", return_value=[MagicMock()]
+        ), patch.object(fw_cli, "send_identify_command"), patch.object(
+            fw_cli.time, "sleep"
+        ):
+            result = CliRunner().invoke(flash, ["zigbee"])
+        assert result.exit_code == exit_code
+
     def test_flash_list_no_device_needed(self, run_catnip):
         """--list only reads local files, no hardware needed."""
         result = run_catnip("flash", "--list")
