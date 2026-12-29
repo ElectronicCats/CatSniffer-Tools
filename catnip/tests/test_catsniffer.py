@@ -520,6 +520,17 @@ class TestShellStaleLine:
         with patch("serial.Serial", return_value=self._Shell(pending)):
             assert shell.send_command("fw_version", timeout=0.5) == "Board: v3"
 
+    def test_failed_connect_releases_the_port(self):
+        from modules.core.usb_connection import ShellConnection
+
+        port = MagicMock(is_open=True)
+        port.write.side_effect = OSError("Write timeout")
+        shell = ShellConnection(port="COM7")
+        with patch("serial.Serial", return_value=port):
+            assert shell.connect() is False
+        port.close.assert_called_once()
+        assert not shell.is_connected()
+
 
 class TestFindVerificationDevices:
     """Tests for find_devices (previously find_verification_devices)."""

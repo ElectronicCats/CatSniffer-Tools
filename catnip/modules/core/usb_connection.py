@@ -606,6 +606,9 @@ class ShellConnection(_SerialBase):
             self.connection.reset_input_buffer()
             return True
         except Exception:
+            # Release the port: Windows opens COM ports exclusively, so a
+            # handle left open here would make every retry fail.
+            self.disconnect()
             return False
 
     def send_command(
