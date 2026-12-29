@@ -477,6 +477,50 @@ class TestVerificationDevice:
         assert resp == "" or resp is None or isinstance(resp, str)
 
 
+class TestShellStaleLine:
+    """A half-typed line left in the board's shell must not eat a command."""
+
+    class _Shell:
+        """Line-buffered shell, like cdc2_interrupt_handler in the firmware."""
+
+        def __init__(self, pending: bytes):
+            self.line, self.rx, self.dtr = pending, b"", False
+
+        @property
+        def in_waiting(self):
+            return len(self.rx)
+
+        def write(self, data):
+            for byte in data:
+                if byte not in b"\r\n":
+                    self.line += bytes([byte])
+                elif self.line:
+                    known = self.line == b"fw_version"
+                    self.rx += b"Board: v3\r\n" if known else b"Unknown command.\r\n"
+                    self.line = b""
+
+        def read(self, size):
+            data, self.rx = self.rx[:size], self.rx[size:]
+            return data
+
+        def reset_input_buffer(self):
+            self.rx = b""
+
+        def reset_output_buffer(self):
+            pass
+
+        def flush(self):
+            pass
+
+    @pytest.mark.parametrize("pending", [b"", b"fer Firmwa"])
+    def test_first_command_after_connect_is_understood(self, pending):
+        from modules.core.usb_connection import ShellConnection
+
+        shell = ShellConnection(port="/dev/ttyACM2")
+        with patch("serial.Serial", return_value=self._Shell(pending)):
+            assert shell.send_command("fw_version", timeout=0.5) == "Board: v3"
+
+
 class TestFindVerificationDevices:
     """Tests for find_devices (previously find_verification_devices)."""
 
